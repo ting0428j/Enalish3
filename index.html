@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>英資班練習：不知名語言推理（複選題型）</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7fb;--card:#fff;--tx:#1f2430;--mu:#667;--ac:#3b6cf0;--ok:#1e9e5a;--no:#d6455d;--bd:#dde1ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--card:#1e222b;--tx:#e8eaf0;--mu:#9aa;--ac:#7c9cff;--ok:#43c383;--no:#ff7088;--bd:#333948}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin:12px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .2s}
+.info{display:flex;justify-content:space-between;color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:12px}
+.q{white-space:pre-line;font-size:17px;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 15%,transparent)}
+.ex{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px}
+.nav{display:flex;justify-content:space-between;margin-top:12px;gap:8px}
+.nav button,.big{border:0;background:var(--ac);color:#fff;padding:10px 18px;border-radius:10px;font:inherit;cursor:pointer}
+.nav button:disabled{opacity:.35}
+.sum{text-align:center}.sum b{font-size:40px;color:var(--ac)}
+</style></head><body><main>
+<h1>🔤 英資班練習・不知名語言推理</h1>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><i id="pb"></i></div>
+<div class="info"><span id="pos"></span><span id="tm"></span><span id="sc"></span></div>
+<div id="box"></div>
+</main>
+<script>
+var VOC=[["tiru","狗"],["nobe","貓"],["kalu","魚"],["sema","鳥"],["fono","水"],["lika","麵包"],["rubo","大"],["zeni","小"],["mapu","跑"],["tesa","吃"],["viko","看"],["dalu","房子"]];
+var NUM="【Numa 語數字】\n1 ka　2 do　3 mi　4 su\n10 ke　20 doke　30 mike　40 suke\n100 pa　200 dopa　300 mipa　400 supa\n例：dopa suke ka＝241\n\n";
+var KELO="【Kelo 語】\nrasora＝他的表妹\nminadeko＝我們的表哥\ntusorani＝你的表妹們\nmideko＝我的表哥\nrapupa＝他的小狗\nrapupani＝他的小狗們\nmipupa＝我的小狗\n\n";
+var ZANU="【Zanu 語】\nKanga lukisa.＝袋鼠跳得最遠。\nKanga luki ba tulo.＝袋鼠跳得比烏龜遠。\nPardi tonane ba tulo ka?＝豹走得比烏龜慢嗎？\nMi pema ba pardi.＝我跑得比豹快。\nPardi tonasa.＝豹走得最快。\n\n";
+var Q=[
+["n",NUM+"聽到或看到 mike，是多少？",["3","13","30","300"],2,"ke 是 10，mi 是 3，mike＝3×10＝30。","mike"],
+["n",NUM+"dopa 是多少？",["20","200","2","12"],1,"pa 是 100，do 是 2，dopa＝200。","dopa"],
+["n",NUM+"supa ka 是多少？",["41","401","410","104"],1,"400＋1＝401，順序是百位、十位、個位。","supa ka"],
+["n",NUM+"doke su 是多少？",["24","42","204","240"],0,"20＋4＝24。","doke su"],
+["n",NUM+"340 怎麼說？",["suke mipa","mipa suke","mipa su ke","mike supa"],1,"300 是 mipa，40 是 suke，大的位數在前，所以 mipa suke。"],
+["n",NUM+"pa mike 是多少？",["103","130","31","310"],1,"pa 是 100，mike 是 30，合起來 130。","pa mike"],
+["n",NUM+"dopa doke do 是多少？",["202","222","2022","22"],1,"200＋20＋2＝222。","dopa doke do"],
+["n",NUM+"supa suke su 是多少？",["444","404","440","4444"],0,"400＋40＋4＝444。","supa suke su"],
+["m","「kalu」是什麼意思？",["鳥","魚","貓","狗"],1,"kalu＝魚。"],
+["m","「sema」是什麼意思？",["狗","魚","房子","鳥"],3,"sema＝鳥。"],
+["m","「麵包」用不知名語言怎麼說？",["fono","rubo","lika","zeni"],2,"lika＝麵包。"],
+["m","「viko」是什麼意思？",["吃","跑","大","看"],3,"viko＝看。"],
+["m","「zeni」是什麼意思？",["大","水","小","房子"],2,"zeni＝小。"],
+["m","「房子」用不知名語言怎麼說？",["dalu","tiru","tesa","nobe"],0,"dalu＝房子。"],
+["m","「mapu」是什麼意思？",["跑","吃","看","小"],0,"mapu＝跑。"],
+["m","「水」用不知名語言怎麼說？",["lika","fono","kalu","sema"],1,"fono＝水。"],
+["m","「nobe」是什麼意思？",["狗","魚","貓","鳥"],2,"nobe＝貓。"],
+["m","「tesa」是什麼意思？",["看","跑","吃","水"],2,"tesa＝吃。"],
+["k",KELO+"「我的表妹」怎麼說？",["misora","masora","minasora","midekoni"],0,"mi＝我的，sora＝表妹。"],
+["k",KELO+"「你的小狗們」怎麼說？",["tupupa","tupupani","rapupani","tusorani"],1,"tu＝你的，pupa＝小狗，-ni＝複數。"],
+["k",KELO+"「我們的表妹」怎麼說？",["misorani","minadeko","rasorani","minasora"],3,"mina＝我們的，sora＝表妹。"],
+["k",KELO+"「他的表哥們」怎麼說？",["radeko","radekoni","ranideko","mideko"],1,"ra＝他的，deko＝表哥，加 -ni 表示很多。"],
+["k",KELO+"minasorani 是什麼意思？",["我的表妹們","我們的表妹","我們的表妹們","他們的表妹"],2,"mina＝我們的，sora＝表妹，-ni＝複數。"],
+["k",KELO+"tudeko 是什麼意思？",["你的表哥","你的表妹","他的表哥","我的表哥"],0,"tu＝你的，deko＝表哥。"],
+["k",KELO+"「我們的小狗們」怎麼說？",["minapupani","mipupani","minapupa","napupani"],0,"mina＋pupa＋ni。"],
+["z",ZANU+"「我走得比豹快」怎麼說？",["Mi tona ba pardi.","Mi pema ba pardi.","Mi tonane ba pardi.","Pardi tona ba mi."],0,"tona＝走得快，ba＝比；pema 是跑，tonane 是慢。"],
+["z",ZANU+"「烏龜跳得比袋鼠慢」怎麼說？",["Tulo luki ba kanga.","Tulo lukine ba kanga.","Kanga lukine ba tulo.","Tulo lukisa."],1,"-ne 表示慢，主詞是烏龜(Tulo)。"],
+["z",ZANU+"Pardi pema ba mi ka? 是什麼意思？",["豹跑得比我快嗎？","我跑得比豹快嗎？","豹跑得比我慢嗎？","豹跑得最快嗎？"],0,"ka 在句尾表示疑問，主詞是豹。"],
+["z",ZANU+"「袋鼠跑得最快」怎麼說？",["Kanga sa pema.","Kanga pema sa tulo.","Kanga pemasa.","Kanga pemane ba pardi."],2,"最高級是在動詞後加 -sa：pemasa。"],
+["z",ZANU+"「我跳得比烏龜慢」怎麼說？",["Mi lukine ba tulo.","Mi luki ba tulo.","Tulo lukine ba mi.","Mi lukisa ba tulo."],0,"我(Mi)＋lukine(跳得慢)＋ba(比)＋tulo(烏龜)。"],
+["z",ZANU+"Kanga tonane ba mi. 是什麼意思？",["袋鼠走得比我慢","袋鼠走得比我快","我走得比袋鼠慢","袋鼠跳得比我慢"],0,"tonane＝走得慢，主詞是袋鼠。"]
+];
+var U=[["all","全部"],["n","數字聽辨"],["m","單字記憶"],["k","詞語辨識"],["z","句子理解"]];
+var O={n:0,m:1,k:2,z:3};Q.sort(function(x,y){return O[x[0]]-O[y[0]]});
+var cur="all",i=0,ans={},L="ABCD",t0=Date.now(),endT=null,seen=false;function fmt(ms){var s=Math.round(ms/1000);return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
+var $=function(x){return document.getElementById(x)};
+function list(){var r=[];Q.forEach(function(q,k){if(cur=="all"||q[0]==cur)r.push(k)});return r}
+function tabs(){$("tabs").innerHTML="";U.forEach(function(u){var b=document.createElement("button");b.textContent=u[1];b.className=u[0]==cur?"on":"";b.onclick=function(){cur=u[0];i=0;t0=Date.now();endT=null;render()};$("tabs").appendChild(b)})}
+function render(){
+tabs();var ks=list(),done=0,ok=0;
+ks.forEach(function(k){if(k in ans){done++;if(ans[k]==Q[k][3])ok++}});
+$("pb").style.width=done/ks.length*100+"%";
+$("sc").textContent="得分 "+ok+" / 已答 "+done;
+var box=$("box");
+if(i>=ks.length){
+endT=endT||Date.now();
+box.innerHTML='<div class="card sum"><p>本單元完成！用時 '+fmt(endT-t0)+'，平均每題 '+Math.round((endT-t0)/1000/ks.length)+' 秒</p><b>'+ok+' / '+ks.length+'</b><p>'+(done<ks.length?"還有 "+(ks.length-done)+" 題沒作答":"答對率 "+Math.round(ok/ks.length*100)+"%")+'</p><button class="big" id="rs">重新練習</button></div>';
+$("pos").textContent="結果";
+$("rs").onclick=function(){ks.forEach(function(k){delete ans[k]});seen=false;i=0;t0=Date.now();endT=null;render()};
+return}
+var k=ks[i],q=Q[k],a=ans[k];
+if(q[0]=="m"&&!seen){$("pos").textContent="單字記憶";box.innerHTML='<div class="card"><p class="q">請記住下面 12 個單字（建議 3～5 分鐘）。按下按鈕後單字會消失。</p><div class="ex"></div></div><div class="nav"><span></span><button id="go">我記好了，開始測驗</button></div>';var ex=box.querySelector(".ex");ex.style.whiteSpace="pre-line";ex.textContent=VOC.map(function(x){return x[0]+" ＝ "+x[1]}).join("\n");$("go").onclick=function(){seen=true;t0=Date.now();render()};return}
+$("pos").textContent="第 "+(i+1)+" / "+ks.length+" 題";
+var h='<div class="card"><p class="q"></p>'+(q[5]?'<button class="big" id="sp" style="margin-bottom:10px">🔊 播放發音（裝置支援才有聲音）</button>':'');
+q[2].forEach(function(o,j){var c="opt";if(a!==undefined){if(j==q[3])c+=" ok";else if(j==a)c+=" no"}h+='<button class="'+c+'" data-j="'+j+'"'+(a!==undefined?" disabled":"")+'>('+L[j]+') </button>'});
+if(a!==undefined)h+='<div class="ex">'+(a==q[3]?"✅ 答對了！":"❌ 正確答案是 ("+L[q[3]]+")")+'<br><span id="exp"></span></div>';
+h+='</div><div class="nav"><button id="pv"'+(i==0?" disabled":"")+'>上一題</button><button id="nx">'+(i==ks.length-1?"看結果":"下一題")+'</button></div>';
+box.innerHTML=h;
+box.querySelector(".q").textContent=q[1];
+if(q[5])$("sp").onclick=function(){try{var u=new SpeechSynthesisUtterance(q[5]);u.lang="en-US";u.rate=.7;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+box.querySelectorAll(".opt").forEach(function(b){var j=+b.dataset.j;b.appendChild(document.createTextNode(q[2][j]));b.onclick=function(){ans[k]=j;render()}});
+if(a!==undefined)$("exp").textContent=q[4];
+$("pv").onclick=function(){i--;render()};$("nx").onclick=function(){i++;render()};
+}
+render();
+setInterval(function(){if(!endT)$("tm").textContent="⏱ "+fmt(Date.now()-t0)},1000);
+</script></body></html>
